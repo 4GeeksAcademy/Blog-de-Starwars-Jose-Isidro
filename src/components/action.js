@@ -9,11 +9,11 @@ export async function cargarPersonajes(funcion, store) {
             data.results.map(async (item) => {
                 const res = await fetch(item.url);
                 const detail = await res.json();
-
+                const detalles = await detail.result.properties
                 return {
                     uid: item.uid,
                     name: item.name,
-                    ...detail.result.properties
+                    ...detalles
                 };
             })
         );

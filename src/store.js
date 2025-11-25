@@ -2,7 +2,8 @@ export const initialStore = () => {
   return {
     personajes: [],
     planetas: [],
-    moviles:[],
+    vehiculos: [],
+    favorites: [],
     message: null,
     todos: [
       {
@@ -42,10 +43,24 @@ export default function storeReducer(store, action = {}) {
         planetas: action.payload
       };
 
-    case 'cargar_moviles':
+    case 'cargar_vehiculos':
       return {
         ...store,
-        moviles: action.payload
+        vehiculos: action.payload
+      }
+    case "agregar_favorito":
+      if (store.favorites.some((item) => item.uid === action.payload.uid)) {
+        return store;
+      }
+
+      return {
+        ...store,
+        favorites: [...store.favorites, action.payload]
+      };
+    case "eliminar_favoritos":
+      return{
+        ...store,
+        favorites: store.favorites.filter((item)=> item.uid !== action.payload)
       }
     default:
       throw Error('Unknown action.');

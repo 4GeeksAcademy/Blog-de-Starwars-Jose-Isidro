@@ -11,7 +11,7 @@ export async function cargarPersonajes(funcion, store) {
                 const detail = await res.json();
                 const detalles = await detail.result.properties
                 return {
-                    uid: item.uid,
+                    uid: `personaje-${item.uid}`,
                     name: item.name,
                     ...detalles
                 };
@@ -28,12 +28,60 @@ export async function cargarPersonajes(funcion, store) {
     }
 }
 
-export function cargarPlanetas(funcion) {
-    fetch("https://www.swapi.tech/api/planets/")
-        .then(Response => Response.json())
-        .then(data => {
-            console.log(data.results)
-            funcion({ type: 'cargar_planetas', payload: data.results })
-        })
-        .catch(error => console.log(error))
+export async function cargarPlanetas(funcion,store) {
+     if (store.planetas.length > 0) return; 
+    try {
+        const response = await fetch("https://www.swapi.tech/api/planets/");
+        const data = await response.json();
+
+        const planetas = await Promise.all(
+            data.results.map(async (item) => {
+                const res = await fetch(item.url);
+                const detail = await res.json();
+                const detalles = await detail.result.properties
+                return {
+                    uid: `planeta-${item.uid}`,
+                    name: item.name,
+                    ...detalles
+                };
+            })
+        );
+
+        funcion({
+            type: "cargar_planetas",
+            payload: planetas
+        });
+
+    } catch (error) {
+        console.log("Error cargando planetas:", error);
+    }
+}
+
+export async function cargarVehiculos(funcion,store){
+    if(store.vehiculos.length > 0) return;
+    
+    try{
+        const response = await fetch('https://www.swapi.tech/api/vehicles/');
+        const data = await response.json();
+
+        const vehiculos = await Promise.all(
+            data.results.map(async(item)=>{
+                const res = await fetch(item.url);
+                const detail = await res.json()
+                const detalles = await detail.result.properties
+                return {
+                    uid:`vehiculo-${item.uid}`,
+                    name:item.name,
+                    ...detalles
+                }
+            })
+        )
+        funcion({
+            type:'cargar_vehiculos',
+            payload:vehiculos
+        });
+    }
+    catch (error){
+        console.log('el error es:', error)
+    }
 }
